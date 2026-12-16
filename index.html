@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NextGen Banking System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root {
+  --bg:#07111f;
+  --card:#11263e;
+  --text:#f8fafc;
+  --accent:#4f46e5;
+  --accent-strong:#2563eb;
+  --muted:#94a3b8;
+  --danger:#ef4444;
+  --success:#22c55e;
+}
+
+.light {
+  --bg:#f7fafc;
+  --card:#ffffff;
+  --text:#111827;
+  --accent:#4338ca;
+  --accent-strong:#2563eb;
+  --muted:#475569;
+  --danger:#b91c1c;
+  --success:#059669;
+}
+
+body {
+  margin:0;
+  font-family: 'Segoe UI', sans-serif;
+  display:flex;
+  background:var(--bg);
+  color:var(--text);
+}
+
+/* Sidebar */
+.sidebar {
+  width:260px;
+  background:linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  padding:26px;
+}
+
+.sidebar h2 { margin-bottom:24px; font-size:20px; letter-spacing:0.02em; }
+
+.sidebar button {
+  width:100%;
+  padding:14px;
+  margin:8px 0;
+  border:none;
+  background:rgba(255,255,255,0.06);
+  color:var(--text);
+  cursor:pointer;
+  border-radius:12px;
+  transition:0.25s ease;
+  text-align:left;
+  font-weight:600;
+}
+
+.sidebar button:hover { background:rgba(99,102,241,0.18); }
+
+/* Main */
+.main { flex:1; padding:24px; }
+
+/* Header */
+.header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:24px;
+  gap:10px;
+}
+
+.title { font-size:28px; font-weight:700; letter-spacing:0.02em; }
+
+.header .btn {
+  max-width:170px;
+}
+
+/* Cards */
+.card {
+  background:var(--card);
+  padding:22px;
+  border-radius:22px;
+  margin-bottom:20px;
+  box-shadow:0 18px 50px rgba(0,0,0,0.18);
+}
+
+.card h3 {
+  margin-top:0;
+  margin-bottom:14px;
+}
+
+/* Grid */
+.grid {
+  display:grid;
+  grid-template-columns:1.1fr 0.9fr;
+  gap:22px;
+}
+
+/* Inputs */
+label {
+  font-size:13px;
+  opacity:0.8;
+}
+
+input {
+  width:100%;
+  padding:14px;
+  margin:8px 0 16px 0;
+  border-radius:14px;
+  border:1px solid rgba(148,163,184,0.18);
+  background:rgba(255,255,255,0.04);
+  color:var(--text);
+}
+
+input::placeholder { color:var(--muted); }
+
+/* Buttons */
+.btn {
+  padding:14px;
+  width:100%;
+  background:linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color:white;
+  border:none;
+  border-radius:14px;
+  cursor:pointer;
+  transition:transform 0.2s ease;
+}
+
+.btn:hover { transform:translateY(-1px); }
+
+/* Balance */
+.balance {
+  font-size:36px;
+  font-weight:800;
+}
+
+/* Toast */
+.toast {
+  position:fixed;
+  bottom:22px;
+  right:22px;
+  background:var(--success);
+  color:#fff;
+  padding:14px 20px;
+  border-radius:14px;
+  display:none;
+  box-shadow:0 16px 42px rgba(0,0,0,0.18);
+}
+
+/* Regret Payment Modal */
+.regret-overlay {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.6);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  z-index:1000;
+}
+
+.regret-modal {
+  background:linear-gradient(135deg, #11263e 0%, #0f1729 100%);
+  padding:32px;
+  border-radius:24px;
+  box-shadow:0 32px 64px rgba(0,0,0,0.4);
+  width:420px;
+  text-align:center;
+  border:1px solid rgba(79,70,229,0.2);
+  animation:slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+  from { transform:translateY(50px); opacity:0; }
+  to { transform:translateY(0); opacity:1; }
+}
+
+.regret-icon {
+  font-size:48px;
+  margin-bottom:16px;
+}
+
+.regret-title {
+  font-size:24px;
+  font-weight:700;
+  margin:16px 0;
+  color:var(--text);
+}
+
+.regret-amount {
+  font-size:42px;
+  font-weight:800;
+  color:#4f46e5;
+  margin:12px 0;
+  text-shadow:0 2px 8px rgba(79,70,229,0.3);
+}
+
+.regret-to {
+  font-size:14px;
+  color:var(--muted);
+  margin:8px 0 24px 0;
+}
+
+.countdown-container {
+  background:rgba(79,70,229,0.1);
+  border:2px solid #4f46e5;
+  border-radius:16px;
+  padding:20px;
+  margin:24px 0;
+}
+
+.countdown-label {
+  font-size:12px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+.countdown-timer {
+  font-size:56px;
+  font-weight:900;
+  color:#4f46e5;
+  font-family:'Courier New', monospace;
+  letter-spacing:4px;
+  animation:pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity:1; }
+  50% { opacity:0.7; }
+}
+
+.countdown-bar {
+  width:100%;
+  height:8px;
+  background:rgba(79,70,229,0.2);
+  border-radius:999px;
+  margin-top:12px;
+  overflow:hidden;
+}
+
+.countdown-bar-fill {
+  height:100%;
+  background:linear-gradient(90deg, #4f46e5, #8b5cf6);
+  border-radius:999px;
+  width:100%;
+  transition:width 0.1s linear;
+}
+
+.regret-buttons {
+  display:flex;
+  gap:12px;
+  margin-top:24px;
+}
+
+.btn-undo {
+  flex:1;
+  padding:16px;
+  background:linear-gradient(135deg, #ef4444, #dc2626);
+  color:white;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:14px;
+  transition:all 0.2s ease;
+}
+
+.btn-undo:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(239,68,68,0.3);
+}
+
+.btn-confirm {
+  flex:1;
+  padding:16px;
+  background:linear-gradient(135deg, #22c55e, #16a34a);
+  color:white;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:14px;
+  transition:all 0.2s ease;
+}
+
+.btn-confirm:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(34,197,94,0.3);
+}
+
+.regret-message {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid rgba(148,163,184,0.18);
+}
+
+/* Progress */
+.progress-wrapper {
+  background:rgba(255,255,255,0.05);
+  border-radius:16px;
+  padding:18px;
+  margin-top:14px;
+}
+
+.progress-bar {
+  height:16px;
+  width:100%;
+  border-radius:999px;
+  background:rgba(148,163,184,0.18);
+  overflow:hidden;
+}
+
+.progress-bar span {
+  height:100%;
+  display:block;
+  border-radius:999px;
+  background:linear-gradient(90deg, #38bdf8, #8b5cf6);
+}
+
+.small-text {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.warning {
+  background:rgba(248,113,113,0.12);
+  border:1px solid rgba(248,113,113,0.25);
+  color:var(--danger);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+}
+
+.success-box {
+  background:rgba(34,197,94,0.12);
+  border:1px solid rgba(34,197,94,0.25);
+  color:var(--success);
+  padding:14px;
+  border-radius:14px;
+  margin-top:14px;
+}
+
+.section { display:none; }
+
+/* Predictor Styles */
+.predictor-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.predictor-header h3 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.risk-badge {
+  display: inline-block;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.risk-safe { background: rgba(34,197,94,0.2); color: var(--success); }
+.risk-medium { background: rgba(251,191,36,0.2); color: #fbbf24; }
+.risk-high { background: rgba(248,113,113,0.2); color: var(--danger); }
+.risk-critical { background: rgba(239,68,68,0.25); color: #dc2626; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-box {
+  background: rgba(255,255,255,0.05);
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(79,70,229,0.2);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-subtext {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.prediction-card {
+  background: linear-gradient(135deg, rgba(79,70,229,0.1) 0%, rgba(139,92,246,0.1) 100%);
+  border: 1px solid rgba(79,70,229,0.3);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 12px;
+}
+
+.prediction-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.prediction-main {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.prediction-details {
+  font-size: 12px;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+}
+
+.risk-factors-list {
+  background: rgba(255,255,255,0.03);
+  border-left: 3px solid var(--danger);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.risk-factors-list li {
+  font-size: 12px;
+  color: var(--text);
+  margin: 6px 0;
+  list-style: none;
+}
+
+.risk-factors-list li:before {
+  content: "⚠️ ";
+  margin-right: 6px;
+}
+
+.recommendation-list {
+  background: rgba(34,197,94,0.08);
+  border-left: 3px solid var(--success);
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+}
+
+.recommendation-list li {
+  font-size: 12px;
+  color: var(--text);
+  margin: 6px 0;
+  list-style: none;
+}
+
+.recommendation-list li:before {
+  content: "💡 ";
+  margin-right: 6px;
+}
+
+.low-balance-warning {
+  background: linear-gradient(135deg, rgba(239,68,68,0.15) 0%, rgba(248,113,113,0.15) 100%);
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.low-balance-warning-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.low-balance-warning-content {
+  flex: 1;
+}
+
+.low-balance-date {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+  font-size: 12px;
+}
+
+.low-balance-date:last-child {
+  border-bottom: none;
+}
+
+.date-value {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.date-severity {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.severity-critical {
+  background: rgba(239,68,68,0.3);
+  color: #dc2626;
+}
+
+.severity-high {
+  background: rgba(248,113,113,0.3);
+  color: #ef4444;
+}
+
+.severity-warning {
+  background: rgba(251,191,36,0.2);
+  color: #fbbf24;
+}
+
+.confidence-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.confidence-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 2px;
+  flex: 1;
+  overflow: hidden;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+}
+
+.refresh-btn {
+  background: rgba(79,70,229,0.2);
+  border: 1px solid rgba(79,70,229,0.4);
+  color: var(--accent);
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.refresh-btn:hover {
+  background: rgba(79,70,229,0.3);
+  border-color: rgba(79,70,229,0.6);
+}
+
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(79,70,229,0.3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+  <h2>💳 NextGen Bank</h2>
+  <button onclick="show('open')">Open</button>
+  <button onclick="show('deposit')">Deposit</button>
+  <button onclick="show('withdraw')">Withdraw</button>
+  <button onclick="show('transfer')">Transfer</button>
+  <button onclick="show('dream')">Dream Vault</button>
+  <button onclick="show('predictor')">🔮 AI Predictor</button>
+  <button onclick="show('history')">History</button>
+</div>
+
+<div class="main">
+
+<div class="header">
+  <div class="title">🚀 NextGen Banking System</div>
+  <button class="btn" onclick="toggleTheme()">🌙 Toggle</button>
+  <button class="btn" onclick="syncBalance()">🔄 Sync Balance</button>
+</div>
+
+<div class="grid">
+
+<!-- LEFT -->
+<div>
+
+<div class="card">
+  <h3>💰 Balance</h3>
+  <div id="balance" class="balance">₹0</div>
+</div>
+
+<!-- OPEN -->
+<div id="open" class="card section">
+  <h3>Open Account</h3>
+
+  <label>Name</label>
+  <input id="name" placeholder="Enter Full Name">
+
+  <label>PIN (Remember this for all transactions)</label>
+  <input id="pin" type="password" placeholder="Enter PIN">
+
+  <button class="btn" onclick="openAccount()">Create Account</button>
+
+  <div id="accountCreated" style="display:none; margin-top:20px; padding:16px; background:rgba(34,197,94,0.1); border-radius:12px; border:2px solid #22c55e;">
+    <p style="margin:0 0 8px 0; color:#22c55e; font-weight:600;">✅ Account Created Successfully!</p>
+    <label style="font-size:12px; color:var(--muted);">Your Account Number:</label>
+    <div id="displayAccNum" style="font-size:20px; font-weight:700; color:#22c55e; font-family:'Courier New', monospace; margin-top:8px;">-</div>
+    <p style="font-size:12px; color:var(--muted); margin-top:12px; margin-bottom:0;">Save this number. You'll use it for all transactions.</p>
+  </div>
+</div>
+
+<!-- DEPOSIT -->
+<div id="deposit" class="card section">
+  <h3>Deposit</h3>
+
+  <label>Account Number</label>
+  <input id="depAcc" placeholder="Enter Account Number">
+
+  <label>Amount</label>
+  <input id="depAmt" type="number" placeholder="Enter Amount">
+
+  <label>PIN (Required)</label>
+  <input id="depPin" type="password" placeholder="Enter PIN">
+
+  <button class="btn" onclick="deposit()">Deposit</button>
+</div>
+
+<!-- WITHDRAW -->
+<div id="withdraw" class="card section">
+  <h3>Withdraw</h3>
+
+  <label>Account Number</label>
+  <input id="withAcc" placeholder="Enter Account Number">
+
+  <label>Amount</label>
+  <input id="withAmt" type="number" placeholder="Enter Amount">
+
+  <label>PIN (Required)</label>
+  <input id="withPin" type="password" placeholder="Enter PIN">
+
+  <button class="btn" onclick="withdraw()">Withdraw</button>
+</div>
+
+<!-- TRANSFER -->
+<div id="transfer" class="card section">
+  <h3>Transfer</h3>
+
+  <label>From Account</label>
+  <input id="fromAcc" placeholder="Sender Account">
+
+  <label>To Account</label>
+  <input id="toAcc" placeholder="Receiver Account">
+
+  <label>Amount</label>
+  <input id="transAmt" type="number" placeholder="Enter Amount">
+
+  <label>PIN (Required)</label>
+  <input id="transPin" type="password" placeholder="Enter PIN">
+
+  <button class="btn" onclick="transfer()">Transfer</button>
+</div>
+
+<!-- DREAM VAULT -->
+<div id="dream" class="card section">
+  <h3>🔒 Locked Dream Vault</h3>
+
+  <label>Account Number</label>
+  <input id="dreamAcc" placeholder="Enter Account Number" onchange="loadDreamOnAccountChange()">
+
+  <label>Dream Title</label>
+  <input id="dreamTitle" placeholder="Eg: MacBook Pro, Goa Trip">
+
+  <label>Target Amount</label>
+  <input id="dreamTarget" type="number" placeholder="Enter Goal Amount">
+
+  <label>Deadline</label>
+  <input id="dreamDeadline" type="month" placeholder="Choose Deadline">
+
+  <label>PIN (Required)</label>
+  <input id="dreamPin" type="password" placeholder="Enter PIN">
+
+  <button class="btn" onclick="createDream()">Create Dream</button>
+
+  <div class="progress-wrapper" id="dreamSummary" style="display:none;">
+    <div class="small-text" id="dreamLabel"></div>
+    <div class="progress-bar" style="margin:14px 0;"><span id="dreamProgress" style="width:0%"></span></div>
+    <div class="small-text" id="dreamMeta"></div>
+    <div class="small-text" id="dreamMotivation" style="margin-top:12px;"></div>
+  </div>
+
+  <label>Move Extra Savings</label>
+  <input id="dreamAmount" type="number" placeholder="₹500">
+
+  <label>PIN (Required)</label>
+  <input id="dreamAddPin" type="password" placeholder="Enter PIN">
+  <button class="btn" onclick="addDreamSavings()">Add to Dream Vault</button>
+
+  <label>Withdraw from Dream</label>
+  <input id="dreamWithdrawAmt" type="number" placeholder="₹1000">
+
+  <label>PIN (Required)</label>
+  <input id="dreamWithdrawPin" type="password" placeholder="Enter PIN">
+  <button class="btn" onclick="withdrawDream()">Request Unlock</button>
+
+  <button class="btn" id="claimAllBtn" style="display:none; background:linear-gradient(135deg, #22c55e, #16a34a); margin-top:8px;" onclick="claimAllDream()">✨ Claim All Amount</button>
+</div>
+
+<!-- AI PREDICTOR -->
+<div id="predictor" class="card section">
+  <div class="predictor-header">
+    <h3>🔮 AI Expense Predictor</h3>
+  </div>
+
+  <label>Account Number</label>
+  <input id="predictorAcc" placeholder="Enter Account Number" onchange="loadPredictions()">
+
+  <button class="btn" onclick="loadPredictions()">Analyze & Predict</button>
+
+  <div id="predictorLoading" style="text-align: center; display: none; margin: 20px 0;">
+    <div class="loading-spinner"></div>
+    <p style="color: var(--muted); margin-top: 8px;">Analyzing your spending patterns...</p>
+  </div>
+
+  <div id="predictorContent" style="display: none;">
+    <!-- Risk Overview -->
+    <div style="margin-bottom: 20px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span style="font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase;">Financial Health</span>
+        <span id="riskBadge" class="risk-badge"></span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <div style="flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+          <div id="riskBar" style="height: 100%; background: linear-gradient(90deg, var(--success), var(--danger)); width: 0%;"></div>
+        </div>
+        <span id="riskScore" style="font-size: 14px; font-weight: 700; color: var(--accent); min-width: 40px;">0%</span>
+      </div>
+      <p id="riskDescription" style="font-size: 12px; color: var(--muted); margin-top: 8px;"></p>
+    </div>
+
+    <!-- Key Stats -->
+    <div class="stat-grid">
+      <div class="stat-box">
+        <div class="stat-label">Avg Daily Expense</div>
+        <div class="stat-value" id="statDailyExpense">₹0</div>
+        <div class="stat-subtext" id="statDailyExpenseRange"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Days Until ₹0</div>
+        <div class="stat-value" id="statDaysToZero">N/A</div>
+        <div class="stat-subtext">Current spending rate</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Month-End Balance</div>
+        <div class="stat-value" id="statMonthEndBalance">₹0</div>
+        <div class="stat-subtext" id="statMonthEndStatus"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Next Month Expense</div>
+        <div class="stat-value" id="statNextMonthExpense">₹0</div>
+        <div class="stat-subtext" id="statNextMonthRange"></div>
+      </div>
+    </div>
+
+    <!-- Predictions -->
+    <div style="margin-bottom: 20px;">
+      <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);">📊 Key Predictions</h4>
+      
+      <div class="prediction-card">
+        <div class="prediction-title">💰 Next Month Expenses</div>
+        <div class="prediction-main" id="nextMonthPredicted">₹0</div>
+        <div class="prediction-details">
+          <span>Low: <strong id="nextMonthLow">₹0</strong></span>
+          <span>High: <strong id="nextMonthHigh">₹0</strong></span>
+        </div>
+        <div class="confidence-score">
+          <span id="nextMonthConfidence">95% Confidence</span>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="nextMonthConfidenceBar" style="width: 95%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediction-card">
+        <div class="prediction-title">📅 Predicted Month-End Balance</div>
+        <div class="prediction-main" id="monthEndPredicted">₹0</div>
+        <div class="prediction-details">
+          <span id="monthEndDetails">Based on current spending</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Low Balance Warnings -->
+    <div id="lowBalanceSection" style="display: none; margin-bottom: 20px;">
+      <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);">⚠️ Low Balance Alert</h4>
+      <div id="lowBalanceDates"></div>
+    </div>
+
+    <!-- Risk Factors -->
+    <div style="margin-bottom: 20px;">
+      <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);">🔍 Risk Analysis</h4>
+      <ul class="risk-factors-list" id="riskFactorsList"></ul>
+    </div>
+
+    <!-- Recommendations -->
+    <div style="margin-bottom: 12px;">
+      <h4 style="color: var(--text); margin: 0 0 12px 0; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted);">💡 Recommendations</h4>
+      <ul class="recommendation-list" id="recommendationsList"></ul>
+    </div>
+
+    <button class="refresh-btn" onclick="loadPredictions()">🔄 Refresh Predictions</button>
+  </div>
+</div>
+
+</div>
+
+<!-- RIGHT -->
+<div>
+
+<div class="card" id="dreamStatusCard" style="display:none;">
+  <h3>✨ Dream Vault Status</h3>
+  <div class="small-text" id="statusTitle"></div>
+  <div class="progress-wrapper">
+    <div class="progress-bar"><span id="statusProgress" style="width:0%"></span></div>
+    <div class="small-text" id="statusSub"></div>
+  </div>
+  <div class="success-box" id="statusMessage"></div>
+</div>
+
+<div class="card">
+  <h3>📊 Live Transactions</h3>
+  <canvas id="chart"></canvas>
+</div>
+
+<div id="history" class="card section">
+  <h3>📜 History</h3>
+
+  <label>Account Number</label>
+  <input id="historyAcc" placeholder="Enter Account Number">
+
+  <button class="btn" onclick="getTransactions()">Load</button>
+  <ul id="list"></ul>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="toast" class="toast"></div>
+
+<!-- Regret Payment Modal -->
+<div id="regretOverlay" class="regret-overlay">
+  <div class="regret-modal">
+    <div class="regret-icon">⏱️</div>
+    <div class="regret-title">Payment Sent</div>
+    <div class="regret-amount" id="regretAmount">₹0</div>
+    <div class="regret-to" id="regretTo">To Account: ****</div>
+    
+    <div class="countdown-container">
+      <div class="countdown-label">Undo Available In</div>
+      <div class="countdown-timer" id="countdownTimer">15</div>
+      <div class="countdown-bar">
+        <div class="countdown-bar-fill" id="countdownBar"></div>
+      </div>
+    </div>
+
+    <div class="regret-buttons">
+      <button class="btn-undo" onclick="undoPayment()">↩️ UNDO PAYMENT</button>
+      <button class="btn-confirm" onclick="confirmPayment()">✓ CONFIRM</button>
+    </div>
+
+    <div class="regret-message">
+      Money is in cooldown vault. Click Undo to restore to your account.
+    </div>
+  </div>
+</div>
+
+<script>
+
+const API = '/api/account';
+const DREAM_API = '/api/dreams';
+
+/* SHOW */
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.style.display='none');
+  document.getElementById(id).style.display='block';
+}
+
+show('open');
+
+/* THEME */
+function toggleTheme(){
+  document.body.classList.toggle('light');
+}
+
+/* TOAST */
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.innerText = msg;
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',2200);
+}
+
+/* CHART */
+const chart = new Chart(document.getElementById('chart'), {
+  type:'line',
+  data:{
+    labels:[],
+    datasets:[
+      {label:'Deposit', data: [], borderColor:'#4f46e5', backgroundColor:'rgba(79,70,229,0.2)', fill:true},
+      {label:'Withdraw', data: [], borderColor:'#ef4444', backgroundColor:'rgba(239,68,68,0.2)', fill:true}
+    ]
+  },
+  options:{ responsive:true, plugins:{ legend:{labels:{color:'var(--text)'}}}, scales:{ x:{ ticks:{color:'var(--text)'}}, y:{ ticks:{color:'var(--text)'}} }
+  }
+});
+
+function updateChart(type, amount){
+  chart.data.labels.push(new Date().toLocaleTimeString());
+  chart.data.datasets[0].data.push(type === 'deposit' ? amount : 0);
+  chart.data.datasets[1].data.push(type === 'withdraw' ? amount : 0);
+  if(chart.data.labels.length > 12){
+    chart.data.labels.shift();
+    chart.data.datasets.forEach(d => d.data.shift());
+  }
+  chart.update();
+}
+
+/* BALANCE */
+let balance = 0;
+function updateBalance(val){
+  balance += val;
+  document.getElementById('balance').innerText = '₹' + balance.toLocaleString();
+}
+
+async function syncBalance(){
+  const acc = prompt('Enter account number:');
+  if(!acc) return;
+  try {
+    const res = await fetch(`${API}/balance`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ accountNumber: acc })
+    });
+    if(res.ok){
+      const data = await res.json();
+      balance = data.balance;
+      document.getElementById('balance').innerText = '₹' + balance.toLocaleString();
+      toast('Balance synced');
+    } else {
+      toast(await res.text());
+    }
+  } catch (e) {
+    toast('Error: ' + e.message);
+  }
+}
+
+/* OPEN */
+async function openAccount(){
+  const name = document.getElementById('name').value;
+  const pin = document.getElementById('pin').value;
+  if(!name || !pin) return toast('Enter name and PIN');
+
+  const res = await fetch(`${API}/open`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ name, pin })
+  });
+  
+  if(res.ok){
+    const data = await res.json();
+    toast(data.message);
+    
+    // Display the auto-generated account number
+    document.getElementById('displayAccNum').innerText = data.accountNumber;
+    document.getElementById('accountCreated').style.display = 'block';
+    
+    // Store account number in localStorage for convenience
+    localStorage.setItem('userAccount', data.accountNumber);
+    
+    // Clear form
+    document.getElementById('name').value = '';
+    document.getElementById('pin').value = '';
+  } else {
+    const msg = await res.text();
+    toast('Error: ' + msg);
+  }
+}
+
+/* DEPOSIT */
+async function deposit(){
+  const acc = document.getElementById('depAcc').value;
+  const amt = Number(document.getElementById('depAmt').value);
+  const pin = document.getElementById('depPin').value;
+  if(!acc || !amt || !pin) return toast('Enter account, amount, and PIN');
+
+  const res = await fetch(`${API}/deposit`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber: acc, amount: amt, pin })
+  });
+  
+  if(res.ok){
+    const data = await res.json();
+    updateBalance(amt);
+    updateChart('deposit', amt);
+    toast(data.message);
+    document.getElementById('depAmt').value = '';
+    document.getElementById('depAcc').value = '';
+    document.getElementById('depPin').value = '';
+  } else {
+    const msg = await res.text();
+    toast('Error: ' + msg);
+  }
+}
+
+/* WITHDRAW */
+async function withdraw(){
+  const acc = document.getElementById('withAcc').value;
+  const amt = Number(document.getElementById('withAmt').value);
+  const pin = document.getElementById('withPin').value;
+  if(!acc || !amt || !pin) return toast('Enter account, amount, and PIN');
+
+  const res = await fetch(`${API}/withdraw`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber: acc, amount: amt, pin })
+  });
+  
+  if(res.ok){
+    const data = await res.json();
+    updateBalance(-amt);
+    updateChart('withdraw', amt);
+    toast(data.message);
+    document.getElementById('withAmt').value = '';
+    document.getElementById('withAcc').value = '';
+    document.getElementById('withPin').value = '';
+  } else {
+    const msg = await res.text();
+    toast('Error: ' + msg);
+  }
+}
+
+async function transfer(){
+  const from = document.getElementById('fromAcc').value;
+  const to = document.getElementById('toAcc').value;
+  const amt = Number(document.getElementById('transAmt').value);
+  const pin = document.getElementById('transPin').value;
+  if(!from || !to || !amt || !pin) return toast('Enter both accounts, amount, and PIN');
+
+  const res = await fetch(`${API}/transfer`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ fromAccount: from, toAccount: to, amount: amt, pin })
+  });
+  
+  if(res.ok){
+    const data = await res.json();
+    updateBalance(-amt);
+    document.getElementById('transAmt').value = '';
+    document.getElementById('fromAcc').value = '';
+    document.getElementById('toAcc').value = '';
+    
+    // Show regret payment modal
+    showRegretModal(data.cooldownId, amt, to, data.regretWindowSeconds);
+  } else {
+    const msg = await res.text();
+    toast(msg);
+  }
+}
+
+// Regret Payment Functions
+let regretTimeout;
+let regretCountdown = 15;
+let currentCooldownId = null;
+
+function showRegretModal(cooldownId, amount, toAccount, seconds) {
+  currentCooldownId = cooldownId;
+  regretCountdown = seconds;
+  
+  document.getElementById('regretAmount').innerText = '₹' + amount.toLocaleString();
+  document.getElementById('regretTo').innerText = 'To Account: ' + toAccount.slice(-4).padStart(toAccount.length, '*');
+  document.getElementById('regretOverlay').style.display = 'flex';
+  
+  startCountdown(seconds);
+}
+
+function startCountdown(seconds) {
+  regretCountdown = seconds;
+  
+  const updateTimer = () => {
+    document.getElementById('countdownTimer').innerText = regretCountdown;
+    const fillPercent = (regretCountdown / seconds) * 100;
+    document.getElementById('countdownBar').style.width = fillPercent + '%';
+    
+    if (regretCountdown > 0) {
+      regretCountdown--;
+      regretTimeout = setTimeout(updateTimer, 1000);
+    } else {
+      confirmPayment();
+    }
+  };
+  
+  updateTimer();
+}
+
+async function undoPayment() {
+  clearTimeout(regretTimeout);
+  
+  const res = await fetch('/api/transactions/undo-payment', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ cooldownId: currentCooldownId })
+  });
+  
+  if(res.ok){
+    const data = await res.json();
+    toast('✅ ' + data.message);
+    document.getElementById('regretOverlay').style.display = 'none';
+    syncBalance();
+  } else {
+    const data = await res.json();
+    toast('❌ ' + (data.message || 'Error undoing payment'));
+  }
+}
+
+async function confirmPayment() {
+  clearTimeout(regretTimeout);
+  
+  const res = await fetch('/api/transactions/finalize-payment', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ cooldownId: currentCooldownId })
+  });
+  
+  document.getElementById('regretOverlay').style.display = 'none';
+  
+  if(res.ok){
+    const data = await res.json();
+    toast('✓ Payment finalized successfully');
+  }
+}
+
+/* HISTORY */
+async function getTransactions(){
+  const acc = document.getElementById('historyAcc').value;
+  if(!acc) return toast('Enter account');
+
+  const res = await fetch(`/api/transactions/${acc}`);
+  const data = await res.json();
+  const list = document.getElementById('list');
+  list.innerHTML = '';
+  data.forEach(t => {
+    const li = document.createElement('li');
+    li.innerText = `${t.type.toUpperCase()} ₹${t.amount}`;
+    list.appendChild(li);
+  });
+}
+
+/* DREAM VAULT */
+async function createDream(){
+  const accountNumber = document.getElementById('dreamAcc').value;
+  const title = document.getElementById('dreamTitle').value;
+  const targetAmount = Number(document.getElementById('dreamTarget').value);
+  const deadlineMonth = document.getElementById('dreamDeadline').value;
+  const pin = document.getElementById('dreamPin').value;
+  if(!accountNumber || !title || !targetAmount || !deadlineMonth || !pin) return toast('Complete the Dream Vault form and enter PIN');
+
+  const deadline = `${deadlineMonth}-01`;
+  const res = await fetch(`${DREAM_API}/create`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber, title, targetAmount, deadline, pin })
+  });
+  const text = await res.text();
+  if(res.ok){
+    toast(text);
+    dreamCompleted = false;
+    localStorage.setItem('dreamAccount', accountNumber);
+    document.getElementById('dreamTitle').value = '';
+    document.getElementById('dreamTarget').value = '';
+    document.getElementById('dreamDeadline').value = '';
+    document.getElementById('dreamPin').value = '';
+    loadDream(accountNumber);
+  } else {
+    toast('Error: ' + text);
+  }
+}
+
+async function loadDreamOnAccountChange(){
+  const accountNumber = document.getElementById('dreamAcc').value;
+  if(accountNumber){
+    dreamCompleted = false;
+    localStorage.setItem('dreamAccount', accountNumber);
+    loadDream(accountNumber);
+  }
+}
+
+async function updateDreamSummary(summary){
+  if(!summary) return;
+  const card = document.getElementById('dreamSummary');
+  const statusCard = document.getElementById('dreamStatusCard');
+  const claimBtn = document.getElementById('claimAllBtn');
+  card.style.display = 'block';
+  statusCard.style.display = 'block';
+  
+  window.currentDreamSummary = summary;
+  
+  if(summary.canUnlock){
+    claimBtn.style.display = 'block';
+  } else {
+    claimBtn.style.display = 'none';
+  }
+
+  document.getElementById('dreamLabel').innerText = `${summary.title} • ₹${summary.savedAmount.toLocaleString()} / ₹${summary.targetAmount.toLocaleString()}`;
+  document.getElementById('dreamProgress').style.width = `${summary.progressPercent}%`;
+  document.getElementById('dreamMeta').innerText = `${summary.remainingDays} days left • ₹${summary.remainingAmount.toLocaleString()} remaining`;
+  document.getElementById('dreamMotivation').innerText = summary.motivation;
+
+  document.getElementById('statusTitle').innerText = `Dream: ${summary.title}`;
+  document.getElementById('statusProgress').style.width = `${summary.progressPercent}%`;
+  document.getElementById('statusSub').innerText = `Progress: ${summary.progressPercent}% • Deadline in ${summary.remainingDays} days`;
+  document.getElementById('statusMessage').innerText = summary.canUnlock ? 'Your vault is ready to unlock when you choose.' : 'Impulse protection active — your dream is safer here.';
+}
+
+async function claimAllDream(){
+  const accountNumber = document.getElementById('dreamAcc').value;
+  if(!accountNumber) return toast('Enter account number');
+
+  const summary = window.currentDreamSummary;
+  if(!summary) return toast('No active dream found');
+  
+  const allAmount = summary.savedAmount;
+  if(allAmount <= 0) return toast('No amount to claim');
+
+  const confirmed = confirm(`Claim ₹${allAmount.toLocaleString()} to complete your dream "${summary.title}"?`);
+  if(!confirmed) return;
+
+  let withdrawRes = await fetch(`${DREAM_API}/withdraw`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber, amount: allAmount, force: true })
+  });
+
+  if(withdrawRes.ok){
+    const data = await withdrawRes.json();
+    toast('🎉 Dream completed! ₹' + allAmount.toLocaleString() + ' claimed');
+    updateBalance(allAmount);
+    
+    // Complete cleanup
+    dreamCompleted = true;
+    localStorage.removeItem('dreamAccount');
+    window.currentDreamSummary = null;
+    document.getElementById('dreamAcc').value = '';
+    document.getElementById('dreamTitle').value = '';
+    document.getElementById('dreamTarget').value = '';
+    document.getElementById('dreamDeadline').value = '';
+    document.getElementById('dreamAmount').value = '';
+    document.getElementById('dreamWithdrawAmt').value = '';
+    document.getElementById('dreamSummary').style.display = 'none';
+    document.getElementById('dreamStatusCard').style.display = 'none';
+    document.getElementById('claimAllBtn').style.display = 'none';
+    
+    toast('Ready for your next dream!');
+  } else {
+    const errMsg = await withdrawRes.text();
+    toast('Error: ' + errMsg);
+  }
+}
+
+async function addDreamSavings(){
+  const accountNumber = document.getElementById('dreamAcc').value;
+  const amount = Number(document.getElementById('dreamAmount').value);
+  const pin = document.getElementById('dreamAddPin').value;
+  if(!accountNumber || !amount || !pin) return toast('Enter account, saving amount, and PIN');
+
+  const res = await fetch(`${DREAM_API}/add`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber, amount, pin })
+  });
+  const data = await res.json();
+  if(res.ok){
+    toast(data.message);
+    localStorage.setItem('dreamAccount', accountNumber);
+    updateDreamSummary(data.summary);
+    updateChart('deposit', amount);
+    document.getElementById('dreamAmount').value = '';
+    document.getElementById('dreamAddPin').value = '';
+  } else {
+    toast('Error: ' + (data.message || 'Failed to add savings'));
+  }
+}
+
+async function withdrawDream(){
+  const accountNumber = document.getElementById('dreamAcc').value;
+  const amount = Number(document.getElementById('dreamWithdrawAmt').value);
+  const pin = document.getElementById('dreamWithdrawPin').value;
+  if(!accountNumber || !amount || !pin) return toast('Enter account, withdrawal amount, and PIN');
+
+  let res = await fetch(`${DREAM_API}/withdraw`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ accountNumber, amount, pin })
+  });
+
+  if(res.status === 400){
+    const body = await res.json();
+    if(body.warning){
+      const confirmWithdraw = confirm(body.warning);
+      if(!confirmWithdraw) return;
+      res = await fetch(`${DREAM_API}/withdraw`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ accountNumber, amount, pin, force: true })
+      });
+    }
+  }
+
+  if(res.ok){
+    const data = await res.json();
+    toast(data.message);
+    updateDreamSummary(data.summary);
+    document.getElementById('dreamWithdrawAmt').value = '';
+    syncBalance();
+    if(data.summary.unlocked){
+      localStorage.removeItem('dreamAccount');
+      setTimeout(() => {
+        document.getElementById('dreamAcc').value = '';
+        document.getElementById('dreamTitle').value = '';
+        document.getElementById('dreamTarget').value = '';
+        document.getElementById('dreamDeadline').value = '';
+        document.getElementById('dreamSummary').style.display = 'none';
+        document.getElementById('dreamStatusCard').style.display = 'none';
+      }, 1500);
+    }
+  } else {
+    let body;
+    try { body = await res.json(); } catch(e) { body = { message: await res.text() }; }
+    toast(body.message || 'Withdrawal failed');
+  }
+}
+
+async function loadDream(accountNumber){
+  if(!accountNumber) return;
+  const res = await fetch(`${DREAM_API}/${accountNumber}`);
+  if(res.ok){
+    const summary = await res.json();
+    updateDreamSummary(summary);
+  } else {
+    document.getElementById('dreamSummary').style.display = 'none';
+    document.getElementById('dreamStatusCard').style.display = 'none';
+    document.getElementById('claimAllBtn').style.display = 'none';
+  }
+}
+
+/* AI PREDICTOR */
+const PREDICTION_API = '/api/predictions';
+
+async function loadPredictions(){
+  const accountNumber = document.getElementById('predictorAcc').value;
+  if(!accountNumber) return toast('Enter account number');
+
+  const loading = document.getElementById('predictorLoading');
+  const content = document.getElementById('predictorContent');
+  
+  loading.style.display = 'block';
+  content.style.display = 'none';
+
+  try {
+    const res = await fetch(`${PREDICTION_API}/${accountNumber}`);
+    if(!res.ok) {
+      throw new Error('Unable to fetch predictions. Ensure account has transaction history.');
+    }
+
+    const data = await res.json();
+    displayPredictions(data);
+    content.style.display = 'block';
+    toast('✅ Predictions analyzed successfully!');
+  } catch(err) {
+    toast('❌ Error: ' + err.message);
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+function displayPredictions(data){
+  const { statistics, predictions, riskAnalysis, currentBalance } = data;
+
+  // Update risk overview
+  const riskBadge = document.getElementById('riskBadge');
+  const riskScore = document.getElementById('riskScore');
+  const riskBar = document.getElementById('riskBar');
+  const riskDescription = document.getElementById('riskDescription');
+
+  riskBadge.textContent = riskAnalysis.riskLevel;
+  riskBadge.className = `risk-badge risk-${riskAnalysis.riskLevel.toLowerCase()}`;
+  riskScore.textContent = riskAnalysis.safetyRating + '%';
+  riskBar.style.width = riskAnalysis.safetyRating + '%';
+
+  const riskTexts = {
+    'Safe': 'Your finances are in excellent shape! Keep up the good spending habits.',
+    'Medium': 'Your balance is adequate. Monitor spending to stay comfortable.',
+    'High': 'Be cautious! Consider reducing expenses to maintain balance.',
+    'Critical': '⚠️ CRITICAL: Immediate action needed to prevent balance going negative!'
+  };
+  riskDescription.textContent = riskTexts[riskAnalysis.riskLevel] || '';
+
+  // Update key stats
+  document.getElementById('statDailyExpense').textContent = '₹' + statistics.avgDaily.toLocaleString('en-IN', {maximumFractionDigits: 0});
+  document.getElementById('statDailyExpenseRange').textContent = `₹${statistics.minDailyExpense.toLocaleString('en-IN', {maximumFractionDigits: 0})} - ₹${statistics.maxDailyExpense.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+
+  const daysToZero = predictions.daysToNegativeBalance;
+  document.getElementById('statDaysToZero').textContent = daysToZero ? daysToZero.toLocaleString('en-IN') : '∞';
+
+  const monthEndBal = predictions.monthEndBalance;
+  document.getElementById('statMonthEndBalance').textContent = '₹' + Math.round(monthEndBal).toLocaleString('en-IN');
+  const monthEndStatus = monthEndBal < 0 ? '⚠️ Negative!' : (monthEndBal < 5000 ? '⚠️ Low' : '✅ Healthy');
+  document.getElementById('statMonthEndStatus').textContent = monthEndStatus;
+
+  const nextMonthExp = predictions.nextMonthExpenses;
+  document.getElementById('statNextMonthExpense').textContent = '₹' + Math.round(nextMonthExp.predicted).toLocaleString('en-IN');
+  document.getElementById('statNextMonthRange').textContent = `₹${Math.round(nextMonthExp.low).toLocaleString('en-IN')} - ₹${Math.round(nextMonthExp.high).toLocaleString('en-IN')}`;
+
+  // Update predictions
+  document.getElementById('nextMonthPredicted').textContent = '₹' + Math.round(nextMonthExp.predicted).toLocaleString('en-IN');
+  document.getElementById('nextMonthLow').textContent = '₹' + Math.round(nextMonthExp.low).toLocaleString('en-IN');
+  document.getElementById('nextMonthHigh').textContent = '₹' + Math.round(nextMonthExp.high).toLocaleString('en-IN');
+  document.getElementById('nextMonthConfidence').textContent = nextMonthExp.confidence + '% Confidence';
+  document.getElementById('nextMonthConfidenceBar').style.width = nextMonthExp.confidence + '%';
+
+  document.getElementById('monthEndPredicted').textContent = '₹' + Math.round(monthEndBal).toLocaleString('en-IN');
+  const monthEndDetail = monthEndBal < 0 ? '❌ Projected deficit!' : (monthEndBal < 5000 ? '⚠️ Tight month ahead' : '✅ Comfortable balance');
+  document.getElementById('monthEndDetails').textContent = monthEndDetail;
+
+  // Display low balance warnings
+  const lowBalanceSection = document.getElementById('lowBalanceSection');
+  const lowBalanceDates = document.getElementById('lowBalanceDates');
+
+  if(predictions.lowBalanceDates && predictions.lowBalanceDates.length > 0){
+    lowBalanceSection.style.display = 'block';
+    let warningsHtml = '';
+    
+    predictions.lowBalanceDates.forEach(date => {
+      const severity = date.severity;
+      const severityClass = `severity-${severity}`;
+      const daysAway = date.daysFromNow;
+      const emoji = severity === 'critical' ? '🔴' : (severity === 'high' ? '🟠' : '🟡');
+      
+      warningsHtml += `
+        <div class="low-balance-warning">
+          <div class="low-balance-warning-icon">${emoji}</div>
+          <div class="low-balance-warning-content">
+            <div style="margin-bottom: 8px;">
+              <strong>${date.date}</strong> (in ${daysAway} day${daysAway > 1 ? 's' : ''})
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 13px;">
+              <span>Predicted Balance: <strong>₹${Math.round(date.predictedBalance).toLocaleString('en-IN')}</strong></span>
+              <span class="date-severity ${severityClass}">${severity.toUpperCase()}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    
+    lowBalanceDates.innerHTML = warningsHtml;
+  } else {
+    lowBalanceSection.style.display = 'none';
+  }
+
+  // Display risk factors
+  const riskFactorsList = document.getElementById('riskFactorsList');
+  let factorsHtml = '';
+  riskAnalysis.riskFactors.forEach(factor => {
+    factorsHtml += `<li>${factor}</li>`;
+  });
+  riskFactorsList.innerHTML = factorsHtml;
+
+  // Display recommendations
+  const recommendationsList = document.getElementById('recommendationsList');
+  let recsHtml = '';
+  riskAnalysis.recommendations.forEach(rec => {
+    recsHtml += `<li>${rec}</li>`;
+  });
+  recommendationsList.innerHTML = recsHtml;
+}
+
+</script>
+
+</body>
+</html>
